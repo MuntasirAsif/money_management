@@ -8,6 +8,8 @@ class DashboardData {
   final double totalFixedCosts;
   final double monthlySavingTarget;
   final double monthlyExpenseLimit;
+  final double weeklyExpenseLimit;
+  final double dailyExpenseLimit;
   final double currentMonthlyExpense;
   final double currentWeeklyExpense;
   final double currentDailyExpense;
@@ -18,6 +20,8 @@ class DashboardData {
     required this.totalFixedCosts,
     required this.monthlySavingTarget,
     required this.monthlyExpenseLimit,
+    required this.weeklyExpenseLimit,
+    required this.dailyExpenseLimit,
     required this.currentMonthlyExpense,
     required this.currentWeeklyExpense,
     required this.currentDailyExpense,
@@ -38,12 +42,18 @@ final dashboardProvider = Provider<DashboardData>((ref) {
   final totalFixedCosts = financeSetup.totalFixedCosts;
   final monthlySavingTarget = savingGoalNotifier.totalMonthlySavingRequired;
 
-  // Monthly Expense Limit = Total Income - Total Fixed Costs - Monthly Saving Target
-  final monthlyExpenseLimit = totalMonthlyIncome - totalFixedCosts - monthlySavingTarget;
-
   final currentMonthlyExpense = expenseNotifier.monthlyExpense;
   final currentWeeklyExpense = expenseNotifier.weeklyExpense;
   final currentDailyExpense = expenseNotifier.dailyExpense;
+
+  // Monthly Expense Limit = Total Income - Total Fixed Costs - Monthly Saving Target
+  final monthlyExpenseLimit = totalMonthlyIncome - totalFixedCosts - monthlySavingTarget;
+  
+  final monthlyAvailableLimit = monthlyExpenseLimit - currentMonthlyExpense;
+  final weeklyExpenseLimit = monthlyAvailableLimit > 0 ? monthlyAvailableLimit / 4 : 0.0;
+  
+  final weeklyAvailableLimit = weeklyExpenseLimit - currentWeeklyExpense;
+  final dailyExpenseLimit = weeklyAvailableLimit > 0 ? weeklyAvailableLimit / 7 : 0.0;
 
   final remainingBalance = totalMonthlyIncome - currentMonthlyExpense - totalFixedCosts;
 
@@ -52,6 +62,8 @@ final dashboardProvider = Provider<DashboardData>((ref) {
     totalFixedCosts: totalFixedCosts,
     monthlySavingTarget: monthlySavingTarget,
     monthlyExpenseLimit: monthlyExpenseLimit,
+    weeklyExpenseLimit: weeklyExpenseLimit,
+    dailyExpenseLimit: dailyExpenseLimit,
     currentMonthlyExpense: currentMonthlyExpense,
     currentWeeklyExpense: currentWeeklyExpense,
     currentDailyExpense: currentDailyExpense,

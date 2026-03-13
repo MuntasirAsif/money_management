@@ -137,8 +137,9 @@ class DashboardScreen extends ConsumerWidget {
               child: _LimitCard(
                 title: 'Daily Limit',
                 current: data.currentDailyExpense,
-                limit: data.monthlyExpenseLimit / 30, // Rough daily limit
+                limit: data.dailyExpenseLimit,
                 color: Colors.blue,
+                resetsIn: _getResetText('daily'),
               ),
             ),
             const SizedBox(width: 12),
@@ -146,8 +147,9 @@ class DashboardScreen extends ConsumerWidget {
               child: _LimitCard(
                 title: 'Weekly Limit',
                 current: data.currentWeeklyExpense,
-                limit: data.monthlyExpenseLimit / 4, // Rough weekly limit
+                limit: data.weeklyExpenseLimit,
                 color: Colors.orange,
+                resetsIn: _getResetText('weekly'),
               ),
             ),
           ],
@@ -158,6 +160,7 @@ class DashboardScreen extends ConsumerWidget {
           current: data.currentMonthlyExpense,
           limit: data.monthlyExpenseLimit,
           color: Colors.purple,
+          resetsIn: _getResetText('monthly'),
           isFullWidth: true,
         ),
       ],
@@ -219,6 +222,27 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
+  String _getResetText(String type) {
+    final now = DateTime.now();
+    late DateTime end;
+    if (type == 'daily') {
+      end = DateTime(now.year, now.month, now.day + 1);
+    } else if (type == 'weekly') {
+      end = DateTime(now.year, now.month, now.day + (8 - now.weekday));
+    } else {
+      end = DateTime(now.year, now.month + 1, 1);
+    }
+    
+    final diff = end.difference(now);
+    if (diff.inDays > 0) {
+      return 'Resets in ${diff.inDays} ${diff.inDays == 1 ? 'day' : 'days'}';
+    }
+    if (diff.inHours > 0) {
+      return 'Resets in ${diff.inHours} ${diff.inHours == 1 ? 'hr' : 'hrs'}';
+    }
+    return 'Resets in ${diff.inMinutes} ${diff.inMinutes == 1 ? 'min' : 'mins'}';
+  }
+
   Widget buildActionButtons(BuildContext context) {
     return Row(
       children: [
@@ -249,6 +273,7 @@ class _LimitCard extends StatelessWidget {
   final double current;
   final double limit;
   final Color color;
+  final String resetsIn;
   final bool isFullWidth;
 
   const _LimitCard({
@@ -256,6 +281,7 @@ class _LimitCard extends StatelessWidget {
     required this.current,
     required this.limit,
     required this.color,
+    required this.resetsIn,
     this.isFullWidth = false,
   });
 
@@ -302,6 +328,13 @@ class _LimitCard extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: statusColor,
                 fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              resetsIn,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Colors.grey,
               ),
             ),
           ],
