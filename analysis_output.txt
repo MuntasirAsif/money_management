@@ -1,0 +1,5 @@
+Analyzing money_management...                                   
+
+warning - Unused import: 'dart:io' - lib\core\service\notification_service.dart:4:8 - unused_import
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\module\expense\view\add_expense_screen.dart:55:23 - deprecated_member_use
+
